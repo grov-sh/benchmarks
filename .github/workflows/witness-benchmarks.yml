@@ -1,0 +1,93 @@
+name: Witness Benchmarks
+
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: witness-benchmarks
+  cancel-in-progress: false
+
+jobs:
+  witness:
+    name: Run, Attest & Verify Public Benchmarks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit tests & pre-run leak check
+        run: |
+          npm test
+          npm run check-leaks
+
+      - name: Run live public benchmarks with NIST freshness beacon
+        env:
+          GROV_API_KEY: ${{ secrets.GROV_API_KEY }}
+          GROV_API_URL: ${{ vars.GROV_API_URL || 'https://api.grov.sh' }}
+        run: npm run bench
+
+      - name: Run post-run leak guard
+        run: npm run check-leaks
+
+      - name: Install Cosign (Sigstore)
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign results/latest.json keyless via GitHub OIDC -> Fulcio -> Rekor
+        run: |
+          cosign sign-blob \
+            --yes \
+            --bundle results/latest.sigstore.json \
+            results/latest.json
+
+      - name: Generate GitHub SLSA Build Provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: results/latest.json
+
+      - name: Verify with official Sigstore cosign
+        run: |
+          cosign verify-blob \
+            --bundle results/latest.sigstore.json \
+            --certificate-identity-regexp "^https://github\.com/grov-sh/benchmarks/" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            results/latest.json
+
+      - name: Verify with zero-dependency Node.js verifier
+        run: |
+          node src/verify.mjs \
+            --results results/latest.json \
+            --bundle results/latest.sigstore.json
+
+      - name: Upload attested benchmark artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: grov-benchmark-witness-${{ github.run_id }}
+          path: |
+            results/latest.json
+            results/manifest.json
+            results/latest.sigstore.json
+          retention-days: 90
+
+      - name: Commit attested results to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/latest.json results/manifest.json results/latest.sigstore.json
+          if git diff --cached --quiet; then
+            echo "No benchmark result changes to commit."
+          else
+            git commit -m "chore(benchmarks): publish attested witness run #${GITHUB_RUN_NUMBER}"
+            git push origin HEAD:main
+          fi

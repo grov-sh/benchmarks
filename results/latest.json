@@ -1,0 +1,573 @@
+{
+  "schemaVersion": "2.0.0",
+  "product": "grov",
+  "operator": "Keeta, Inc.",
+  "source": "verified_snapshot",
+  "status": "verified",
+  "attestation_status": "awaiting_first_witness_run",
+  "cadence": "weekly",
+  "measured_at": "2026-12-16T01:40:00Z",
+  "sha256": "sha256:bfc3b8e05f1b8fa6c0155d24690d95b38bb0de6eba7bd79992e1db2b15a5947d",
+  "apiEndpoint": "https://grov.sh/benchmarks/latest.json",
+  "benchmarksUrl": "https://grov.sh/benchmarks",
+  "jsonUrl": "https://grov.sh/benchmarks/latest.json",
+  "witness": {
+    "repository": "grov-sh/benchmarks",
+    "workflow": ".github/workflows/witness-benchmarks.yml",
+    "oidcIssuer": "https://token.actions.githubusercontent.com",
+    "runId": null,
+    "runUrl": null,
+    "commitSha": null,
+    "freshness": null
+  },
+  "methodology": "Benchmarks run weekly across standard grov sandboxes using open benchmark workloads, including entireio/forgemark and ci-router 5-axis scoring. Published results are verified and served at /benchmarks/latest.json with a deterministic SHA-256 checksum for direct citation.",
+  "categories": [
+    {
+      "id": "compute_ci",
+      "label": "Compute & CI",
+      "shortLabel": "Compute & CI"
+    },
+    {
+      "id": "render_cost",
+      "label": "Render & Cost",
+      "shortLabel": "Render & Cost"
+    },
+    {
+      "id": "sandbox_latency",
+      "label": "Fork & Startup",
+      "shortLabel": "Latency"
+    },
+    {
+      "id": "git_throughput",
+      "label": "Git Throughput",
+      "shortLabel": "Git"
+    },
+    {
+      "id": "apple_platform",
+      "label": "Apple Builds & Simulator",
+      "shortLabel": "Apple"
+    }
+  ],
+  "suites": [
+    {
+      "id": "compute-ci-8vcpu",
+      "category": "compute_ci",
+      "categoryLabel": "Compute & CI",
+      "title": "Compute & CI (ci-router 5-Axis, 8-vCPU)",
+      "subtitle": "Composite score across CPU, memory, filesystem, disk I/O, and networking",
+      "summary": "Both grov (ARM64) and grov (x86_64) rank #1 of 7 providers on the 5-axis ci-router composite benchmark, scoring 98.9 and 96.7 respectively against an 89.9 competitor high.",
+      "toolName": "ci-router 5-axis",
+      "toolUrl": "https://grov.sh/benchmarks#compute-ci-8vcpu",
+      "metricLabel": "5-axis composite score",
+      "unit": "score",
+      "direction": "higher_is_better",
+      "status": "verified",
+      "grovResults": [
+        {
+          "id": "grov-arm64",
+          "label": "grov (ARM64)",
+          "value": 98.9,
+          "formattedValue": "98.9 (Grade A)",
+          "summary": "#1 of 7 (+9.0 pts vs Boat CI)",
+          "highlights": [
+            "Grades: A / A / A / A / A",
+            "CPU 95.8 · MEM 98.7 · FS 100 · IO 100 · NET 100",
+            "#1 of 7 (+9.0 pts vs Boat CI 89.9)"
+          ]
+        },
+        {
+          "id": "grov-x86_64",
+          "label": "grov (x86_64)",
+          "value": 96.7,
+          "formattedValue": "96.7 (Grade A)",
+          "summary": "#1 of 7 (+6.8 pts vs Boat CI)",
+          "highlights": [
+            "Grades: A / B / A / A / A",
+            "CPU 100 · MEM 83.4 · FS 100 · IO 100 · NET 100",
+            "#1 of 7 (+6.8 pts vs Boat CI 89.9)"
+          ]
+        }
+      ],
+      "competitors": [
+        {
+          "id": "boat-ci",
+          "name": "Boat CI",
+          "value": 89.9,
+          "formattedValue": "89.9"
+        },
+        {
+          "id": "luxor",
+          "name": "Luxor",
+          "value": 87.8,
+          "formattedValue": "87.8"
+        },
+        {
+          "id": "munito-perf",
+          "name": "Munito perf",
+          "value": 85.8,
+          "formattedValue": "85.8"
+        },
+        {
+          "id": "styne",
+          "name": "Styne",
+          "value": 85.4,
+          "formattedValue": "85.4"
+        },
+        {
+          "id": "depot",
+          "name": "Depot",
+          "value": 84.9,
+          "formattedValue": "84.9"
+        },
+        {
+          "id": "aws-ec2",
+          "name": "AWS EC2",
+          "value": 42,
+          "formattedValue": "42.0"
+        }
+      ]
+    },
+    {
+      "id": "sandbox-fork-latency",
+      "category": "sandbox_latency",
+      "categoryLabel": "Fork & Startup",
+      "title": "Sandbox Fork & Startup Latency",
+      "subtitle": "Median fork-to-ready latency and 1,000-sandbox parallel launch times",
+      "summary": "grov launches isolated sandboxes in 0.03 ms p50 on x86_64 and 0.05 ms p50 on ARM64, completing 1,000-sandbox parallel launches in 24.6 ms and 44.6 ms.",
+      "toolName": "Sandbox latency suite",
+      "toolUrl": "https://grov.sh/benchmarks#sandbox-fork-latency",
+      "metricLabel": "Fork & startup latency (p50)",
+      "unit": "ms",
+      "direction": "lower_is_better",
+      "status": "verified",
+      "grovResults": [
+        {
+          "id": "grov-x86_64",
+          "label": "grov (x86_64)",
+          "value": 0.03,
+          "formattedValue": "0.03 ms p50",
+          "summary": "0.05 ms p99 · 1,000 parallel in 24.6 ms",
+          "highlights": [
+            "p50: 0.03 ms · p99: 0.05 ms",
+            "1,000-sandbox parallel launch: 24.6 ms",
+            "255x faster than 7.66 ms leader"
+          ]
+        },
+        {
+          "id": "grov-arm64",
+          "label": "grov (ARM64)",
+          "value": 0.05,
+          "formattedValue": "0.05 ms p50",
+          "summary": "0.06 ms p99 · 1,000 parallel in 44.6 ms",
+          "highlights": [
+            "p50: 0.05 ms · p99: 0.06 ms",
+            "1,000-sandbox parallel launch: 44.6 ms",
+            "153x faster than 7.66 ms leader"
+          ]
+        }
+      ],
+      "competitors": [
+        {
+          "id": "mystery-leader",
+          "name": "Mystery Leader",
+          "value": 7.66,
+          "formattedValue": "7.66 ms"
+        },
+        {
+          "id": "sail",
+          "name": "Sail",
+          "value": 520,
+          "formattedValue": "520 ms"
+        },
+        {
+          "id": "e2b",
+          "name": "E2B",
+          "value": 550,
+          "formattedValue": "550 ms"
+        },
+        {
+          "id": "modal",
+          "name": "Modal",
+          "value": 567,
+          "formattedValue": "567 ms"
+        },
+        {
+          "id": "novita",
+          "name": "Novita",
+          "value": 1050,
+          "formattedValue": "1,050 ms"
+        },
+        {
+          "id": "archil",
+          "name": "Archil",
+          "value": 1070,
+          "formattedValue": "1,070 ms"
+        },
+        {
+          "id": "prized",
+          "name": "Prized",
+          "value": 1335,
+          "formattedValue": "1,335 ms"
+        },
+        {
+          "id": "daytona",
+          "name": "Daytona",
+          "value": 2380,
+          "formattedValue": "2,380 ms"
+        }
+      ]
+    },
+    {
+      "id": "git-forgemark",
+      "category": "git_throughput",
+      "categoryLabel": "Git Throughput",
+      "title": "Git Throughput (entireio/forgemark)",
+      "subtitle": "Concurrent push saturation, tail latency, error rate, and clone throughput",
+      "summary": "Measured using the open-source entireio/forgemark harness, grov delivers 80,624 pushes/s on x86_64 and 33,287 pushes/s on ARM64 with 0.00% errors.",
+      "toolName": "entireio/forgemark",
+      "toolUrl": "https://github.com/entireio/forgemark",
+      "metricLabel": "Concurrent Git pushes/s",
+      "unit": "pushes/s",
+      "direction": "higher_is_better",
+      "status": "verified",
+      "grovResults": [
+        {
+          "id": "grov-x86_64",
+          "label": "grov (x86_64)",
+          "value": 80624,
+          "formattedValue": "80,624 pushes/s",
+          "summary": "1.43 ms p99 · 0.00% error · 2.15M clones/s",
+          "highlights": [
+            "80,624 pushes/s (192x vs 418 pushes/s baseline)",
+            "1.43 ms p99 latency · 0.00% error rate",
+            "2.15M clones/s sustained clone throughput"
+          ]
+        },
+        {
+          "id": "grov-arm64",
+          "label": "grov (ARM64)",
+          "value": 33287,
+          "formattedValue": "33,287 pushes/s",
+          "summary": "2.20 ms p99 · 0.00% error · 188k clones/s",
+          "highlights": [
+            "33,287 pushes/s (79x vs 418 pushes/s baseline)",
+            "2.20 ms p99 latency · 0.00% error rate",
+            "188k clones/s sustained clone throughput"
+          ]
+        }
+      ],
+      "competitors": [
+        {
+          "id": "entire",
+          "name": "ForgeMark baseline (Entire)",
+          "value": 418,
+          "formattedValue": "418 pushes/s"
+        },
+        {
+          "id": "cursor-origin",
+          "name": "Cursor Origin",
+          "value": 65,
+          "formattedValue": "65 pushes/s"
+        },
+        {
+          "id": "pierre",
+          "name": "Pierre",
+          "value": 15,
+          "formattedValue": "15 pushes/s"
+        },
+        {
+          "id": "gitlab",
+          "name": "GitLab",
+          "value": 10,
+          "formattedValue": "10 pushes/s"
+        },
+        {
+          "id": "github",
+          "name": "GitHub",
+          "value": 4.7,
+          "formattedValue": "4.7 pushes/s"
+        }
+      ]
+    },
+    {
+      "id": "apple-builds-simulator",
+      "category": "apple_platform",
+      "categoryLabel": "Apple Builds & Simulator",
+      "title": "Apple Platform Builds & Simulator",
+      "subtitle": "Parallel module build throughput and @2x simulator frame render speed",
+      "summary": "grov compiles up to 81,141 modules/s with 0.34 ms @2x simulator frame times (2,934 FPS) on x86_64 and 45,258 modules/s with 0.39 ms frame times (2,547 FPS) on ARM64.",
+      "toolName": "Apple platform benchmark suite",
+      "toolUrl": "https://grov.sh/benchmarks#apple-builds-simulator",
+      "metricLabel": "Parallel module build throughput",
+      "unit": "modules/s",
+      "direction": "higher_is_better",
+      "status": "verified",
+      "grovResults": [
+        {
+          "id": "grov-x86_64",
+          "label": "grov (x86_64)",
+          "value": 81141,
+          "formattedValue": "81,141 modules/s",
+          "summary": "0.34 ms @2x frame time (2,934 FPS)",
+          "highlights": [
+            "81,141 modules/s parallel build throughput",
+            "0.34 ms @2x simulator frame time",
+            "2,934 FPS sustained simulator output"
+          ]
+        },
+        {
+          "id": "grov-arm64",
+          "label": "grov (ARM64)",
+          "value": 45258,
+          "formattedValue": "45,258 modules/s",
+          "summary": "0.39 ms @2x frame time (2,547 FPS)",
+          "highlights": [
+            "45,258 modules/s parallel build throughput",
+            "0.39 ms @2x simulator frame time",
+            "2,547 FPS sustained simulator output"
+          ]
+        }
+      ],
+      "competitors": []
+    }
+  ],
+  "renderQuadrant": {
+    "suiteId": "sandbox-render-quadrant",
+    "category": "render_cost",
+    "categoryLabel": "Render & Cost",
+    "title": "Sandbox Render Performance & Cost (20-Provider Quadrant, 8 vCPU)",
+    "subtitle": "341 frames rendered at 720p on 8 vCPU across 20 cloud sandbox providers",
+    "medianRenderMinutes": 43.9,
+    "medianCostCents": 41,
+    "providers": [
+      {
+        "rankByCost": 1,
+        "id": "styne",
+        "name": "Styne",
+        "costCents": 4,
+        "formattedCost": "4¢",
+        "renderMinutes": 38.9,
+        "formattedTime": "38.9 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 2,
+        "id": "uno",
+        "name": "Uno",
+        "costCents": 5,
+        "formattedCost": "5¢",
+        "renderMinutes": 40.4,
+        "formattedTime": "40.4 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 3,
+        "id": "agent37",
+        "name": "Agent37",
+        "costCents": 5,
+        "formattedCost": "5¢",
+        "renderMinutes": 128.7,
+        "formattedTime": "128.7 min",
+        "split2x4": true
+      },
+      {
+        "rankByCost": 4,
+        "id": "boat",
+        "name": "Boat",
+        "costCents": 7,
+        "formattedCost": "7¢",
+        "renderMinutes": 60.7,
+        "formattedTime": "60.7 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 5,
+        "id": "orble",
+        "name": "Orble",
+        "costCents": 13,
+        "formattedCost": "13¢",
+        "renderMinutes": 125.6,
+        "formattedTime": "125.6 min",
+        "split2x4": false,
+        "runsNote": "2 runs"
+      },
+      {
+        "rankByCost": 6,
+        "id": "groundbox",
+        "name": "Groundbox",
+        "costCents": 19,
+        "formattedCost": "19¢",
+        "renderMinutes": 35.8,
+        "formattedTime": "35.8 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 7,
+        "id": "buddy",
+        "name": "Buddy",
+        "costCents": 27,
+        "formattedCost": "27¢",
+        "renderMinutes": 47.6,
+        "formattedTime": "47.6 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 8,
+        "id": "novita",
+        "name": "Novita",
+        "costCents": 32,
+        "formattedCost": "32¢",
+        "renderMinutes": 40.5,
+        "formattedTime": "40.5 min",
+        "split2x4": true
+      },
+      {
+        "rankByCost": 9,
+        "id": "sail",
+        "name": "Sail",
+        "costCents": 32,
+        "formattedCost": "32¢",
+        "renderMinutes": 77.1,
+        "formattedTime": "77.1 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 10,
+        "id": "beam",
+        "name": "Beam",
+        "costCents": 40.8,
+        "formattedCost": "41¢",
+        "renderMinutes": 43.6,
+        "formattedTime": "43.6 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 11,
+        "id": "promigence",
+        "name": "Promigence",
+        "costCents": 41.2,
+        "formattedCost": "41¢",
+        "renderMinutes": 37.4,
+        "formattedTime": "37.4 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 12,
+        "id": "namespace",
+        "name": "Namespace",
+        "costCents": 43,
+        "formattedCost": "43¢",
+        "renderMinutes": 35,
+        "formattedTime": "35.0 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 13,
+        "id": "daytona",
+        "name": "Daytona",
+        "costCents": 43,
+        "formattedCost": "43¢",
+        "renderMinutes": 38.7,
+        "formattedTime": "38.7 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 14,
+        "id": "blaxel",
+        "name": "Blaxel",
+        "costCents": 48,
+        "formattedCost": "48¢",
+        "renderMinutes": 43.1,
+        "formattedTime": "43.1 min",
+        "split2x4": true,
+        "runsNote": "1 run"
+      },
+      {
+        "rankByCost": 15,
+        "id": "luxor",
+        "name": "Luxor",
+        "costCents": 49,
+        "formattedCost": "49¢",
+        "renderMinutes": 44.2,
+        "formattedTime": "44.2 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 16,
+        "id": "superserve",
+        "name": "Superserve",
+        "costCents": 56,
+        "formattedCost": "56¢",
+        "renderMinutes": 54.5,
+        "formattedTime": "54.5 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 17,
+        "id": "modal",
+        "name": "Modal",
+        "costCents": 64,
+        "formattedCost": "64¢",
+        "renderMinutes": 40.2,
+        "formattedTime": "40.2 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 18,
+        "id": "freestyle",
+        "name": "Freestyle",
+        "costCents": 67,
+        "formattedCost": "67¢",
+        "renderMinutes": 76,
+        "formattedTime": "76.0 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 19,
+        "id": "e2b",
+        "name": "E2B",
+        "costCents": 80,
+        "formattedCost": "80¢",
+        "renderMinutes": 71.6,
+        "formattedTime": "71.6 min",
+        "split2x4": false
+      },
+      {
+        "rankByCost": 20,
+        "id": "cloudflare",
+        "name": "Cloudflare",
+        "costCents": 85,
+        "formattedCost": "85¢",
+        "renderMinutes": 69.7,
+        "formattedTime": "69.7 min",
+        "split2x4": true
+      }
+    ],
+    "grovMarkers": [
+      {
+        "id": "grov-dedicated",
+        "tier": "dedicated",
+        "label": "grov Dedicated",
+        "rankLabel": "#1 fastest",
+        "highlight": "0.0% CPU steal · faster & cheaper than median",
+        "renderMinutes": 24.3,
+        "formattedTime": "24.3 min",
+        "costCents": 26.7,
+        "formattedCost": "26.7¢",
+        "status": "verified"
+      },
+      {
+        "id": "grov-shared",
+        "tier": "shared",
+        "label": "grov Shared",
+        "rankLabel": "#2 fastest",
+        "highlight": "Faster & cheaper than median",
+        "renderMinutes": 27.9,
+        "formattedTime": "27.9 min",
+        "costCents": 12.6,
+        "formattedCost": "12.6¢",
+        "status": "verified"
+      }
+    ]
+  }
+}

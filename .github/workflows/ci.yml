@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test, Leak Guard & Verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit test suite
+        run: npm test
+
+      - name: Run repo-wide zero-leak guard
+        run: npm run check-leaks
+
+      - name: Verify benchmark results integrity
+        run: node src/verify.mjs --results results/latest.json
+
+      - name: Validate witness runner --check-existing mode
+        run: node src/run-benchmarks.mjs --check-existing
+
+      - name: Verify Sigstore bundle if present
+        run: |
+          if [ -f results/latest.sigstore.json ]; then
+            node src/verify.mjs \
+              --results results/latest.json \
+              --bundle results/latest.sigstore.json
+          else
+            echo "No results/latest.sigstore.json yet (awaiting first witness run)."
+          fi

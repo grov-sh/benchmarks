@@ -1,0 +1,21 @@
+{
+  "name": "@grov-sh/benchmarks",
+  "version": "1.0.0",
+  "description": "Open-source cryptographic benchmark witness and zero-dependency verifier for grov",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/grov-sh/benchmarks.git"
+  },
+  "scripts": {
+    "bench": "node src/run-benchmarks.mjs",
+    "verify": "node src/verify.mjs --results results/latest.json",
+    "test": "node --test test/*.test.mjs",
+    "check-leaks": "node src/leak-guard.mjs --scan ."
+  }
+}
