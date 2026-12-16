@@ -36,7 +36,7 @@ export const BENCHMARK_SUITES = Object.freeze([
   },
   {
     id: "git-forgemark",
-    name: "Git Throughput (entireio/forgemark)",
+    name: "Repository Throughput (entireio/forgemark)",
     targets: [
       { id: "grov-x86_64", arch: "x86_64", vcpus: 8 },
       { id: "grov-arm64", arch: "arm64", vcpus: 8 },

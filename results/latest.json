@@ -39,8 +39,8 @@
     },
     {
       "id": "git_throughput",
-      "label": "Git Throughput",
-      "shortLabel": "Git"
+      "label": "Repository Throughput",
+      "shortLabel": "Repos"
     },
     {
       "id": "apple_platform",
@@ -220,13 +220,13 @@
     {
       "id": "git-forgemark",
       "category": "git_throughput",
-      "categoryLabel": "Git Throughput",
-      "title": "Git Throughput (entireio/forgemark)",
+      "categoryLabel": "Repository Throughput",
+      "title": "Repository Throughput (entireio/forgemark)",
       "subtitle": "Concurrent push saturation, tail latency, error rate, and clone throughput",
       "summary": "Measured using the open-source entireio/forgemark harness, grov delivers 80,624 pushes/s on x86_64 and 33,287 pushes/s on ARM64 with 0.00% errors.",
       "toolName": "entireio/forgemark",
       "toolUrl": "https://github.com/entireio/forgemark",
-      "metricLabel": "Concurrent Git pushes/s",
+      "metricLabel": "Concurrent pushes/s",
       "unit": "pushes/s",
       "direction": "higher_is_better",
       "status": "verified",
