@@ -46,6 +46,7 @@ Full methodology, sample sizes, hardware classes, percentile formulas (`p50`/`p9
   - [`harnesses/git-http-probe.mjs`](harnesses/git-http-probe.mjs): Live black-box Git smart-HTTP `ls-remote` and shallow clone p50/p95/p99 probe (no API key needed).
   - [`harnesses/sandbox-lifecycle.mjs`](harnesses/sandbox-lifecycle.mjs): Live `grov box` create/exec/delete latency harness against `https://api.grov.sh/v1/boxes` (`GROV_API_KEY`).
   - [`harnesses/forgemark-runner.sh`](harnesses/forgemark-runner.sh): Reproducible `entireio/forgemark` build and execution wrapper.
+  - [`harnesses/render-quadrant-341f.sh`](harnesses/render-quadrant-341f.sh): Reproducible 8-vCPU 341-frame 720p render benchmark harness (Blender scene or procedural FFmpeg 720p).
   - [`harnesses/ci-startup-probe.mjs`](harnesses/ci-startup-probe.mjs): Local cold/warm `grov ci check` p50/p95/p99 timing harness.
   - [`harnesses/stats.mjs`](harnesses/stats.mjs): Linear-interpolated p50/p95/p99 statistics helper.
 - [`suites/`](suites/): Pinned benchmark suites and raw per-suite reference data:
