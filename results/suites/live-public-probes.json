@@ -1,9 +1,9 @@
 {
-  "measuredAt": "2026-12-30T05:00:02Z",
+  "measuredAt": "2026-12-30T10:25:47Z",
   "runnerEnvironment": "linux/x64 node v22.24.0",
   "publicApi": {
     "suiteId": "live-public-api-probes",
-    "measuredAt": "2026-12-30T04:59:58Z",
+    "measuredAt": "2026-12-30T10:25:44Z",
     "runsPerTarget": 5,
     "ok": true,
     "targets": [
@@ -15,16 +15,16 @@
         "runs": 5,
         "okRuns": 5,
         "httpStatus": 200,
-        "contentBytes": 46186,
+        "contentBytes": 45656,
         "jsonValid": true,
         "latency": {
           "count": 5,
-          "minMs": 24.62,
-          "p50Ms": 36.27,
-          "p95Ms": 239,
-          "p99Ms": 277.65,
-          "maxMs": 287.31,
-          "meanMs": 85.69
+          "minMs": 12.84,
+          "p50Ms": 16.81,
+          "p95Ms": 207.46,
+          "p99Ms": 245.01,
+          "maxMs": 254.4,
+          "meanMs": 63.93
         }
       },
       {
@@ -35,16 +35,16 @@
         "runs": 5,
         "okRuns": 5,
         "httpStatus": 200,
-        "contentBytes": 55645,
+        "contentBytes": 59688,
         "jsonValid": null,
         "latency": {
           "count": 5,
-          "minMs": 25.13,
-          "p50Ms": 33.45,
-          "p95Ms": 124.01,
-          "p99Ms": 140.44,
-          "maxMs": 144.54,
-          "meanMs": 54.18
+          "minMs": 15.53,
+          "p50Ms": 18.31,
+          "p95Ms": 103.26,
+          "p99Ms": 119.2,
+          "maxMs": 123.18,
+          "meanMs": 39.64
         }
       },
       {
@@ -55,16 +55,16 @@
         "runs": 5,
         "okRuns": 5,
         "httpStatus": 200,
-        "contentBytes": 57576,
+        "contentBytes": 57525,
         "jsonValid": true,
         "latency": {
           "count": 5,
-          "minMs": 61.61,
-          "p50Ms": 81.63,
-          "p95Ms": 191.67,
-          "p99Ms": 201.97,
-          "maxMs": 204.55,
-          "meanMs": 110.11
+          "minMs": 37.31,
+          "p50Ms": 51.72,
+          "p95Ms": 125.33,
+          "p99Ms": 139.31,
+          "maxMs": 142.8,
+          "meanMs": 66.68
         }
       },
       {
@@ -73,20 +73,19 @@
         "url": "https://api.grov.sh/v1/benchmarks/latest",
         "required": false,
         "runs": 5,
-        "okRuns": 0,
-        "httpStatus": 404,
-        "contentBytes": 21,
-        "jsonValid": false,
+        "okRuns": 5,
+        "httpStatus": 200,
+        "contentBytes": 52389,
+        "jsonValid": true,
         "latency": {
-          "count": 0,
-          "minMs": null,
-          "p50Ms": null,
-          "p95Ms": null,
-          "p99Ms": null,
-          "maxMs": null,
-          "meanMs": null
-        },
-        "lastError": "http_404"
+          "count": 5,
+          "minMs": 42.77,
+          "p50Ms": 49.63,
+          "p95Ms": 56.25,
+          "p99Ms": 57.57,
+          "maxMs": 57.9,
+          "meanMs": 49.21
+        }
       },
       {
         "id": "benchmarks-api-latest-compat",
@@ -94,26 +93,25 @@
         "url": "https://api.grov.sh/grov/v1/benchmarks/latest",
         "required": false,
         "runs": 5,
-        "okRuns": 0,
-        "httpStatus": 404,
-        "contentBytes": 21,
-        "jsonValid": false,
+        "okRuns": 5,
+        "httpStatus": 200,
+        "contentBytes": 52389,
+        "jsonValid": true,
         "latency": {
-          "count": 0,
-          "minMs": null,
-          "p50Ms": null,
-          "p95Ms": null,
-          "p99Ms": null,
-          "maxMs": null,
-          "meanMs": null
-        },
-        "lastError": "http_404"
+          "count": 5,
+          "minMs": 40.22,
+          "p50Ms": 45.77,
+          "p95Ms": 50.79,
+          "p99Ms": 50.97,
+          "maxMs": 51.02,
+          "meanMs": 46.32
+        }
       }
     ]
   },
   "gitHttp": {
     "suiteId": "live-git-http-probe",
-    "measuredAt": "2026-12-30T05:00:00Z",
+    "measuredAt": "2026-12-30T10:25:46Z",
     "primaryUrl": "https://grov.sh/grov/benchmarks.git",
     "activeUrl": "https://grov.sh/keeta/benchmarks.git",
     "primaryAccessible": false,
@@ -121,26 +119,26 @@
     "ok": true,
     "lsRemote": {
       "count": 5,
-      "minMs": 212.15,
-      "p50Ms": 221.78,
-      "p95Ms": 244.75,
-      "p99Ms": 246.2,
-      "maxMs": 246.57,
-      "meanMs": 227.39
+      "minMs": 146.53,
+      "p50Ms": 164.23,
+      "p95Ms": 167.55,
+      "p99Ms": 167.88,
+      "maxMs": 167.97,
+      "meanMs": 158.52
     },
     "shallowClone": {
       "count": 3,
-      "minMs": 307.44,
-      "p50Ms": 308.32,
-      "p95Ms": 312.87,
-      "p99Ms": 313.27,
-      "maxMs": 313.37,
-      "meanMs": 309.71
+      "minMs": 233.44,
+      "p50Ms": 239.05,
+      "p95Ms": 271.49,
+      "p99Ms": 274.37,
+      "maxMs": 275.09,
+      "meanMs": 249.19
     }
   },
   "sandboxLifecycle": {
     "suiteId": "live-sandbox-lifecycle",
-    "measuredAt": "2026-12-30T05:00:02Z",
+    "measuredAt": "2026-12-30T10:25:47Z",
     "status": "requires_api_key",
     "apiBase": "https://api.grov.sh/v1/boxes",
     "note": "Set GROV_API_KEY (from https://grov.sh/settings/account) to run live sandbox create/exec/delete probes against /v1/boxes."
