@@ -2,10 +2,10 @@
   "schemaVersion": "2.0.0",
   "product": "grov",
   "operator": "Keeta, Inc.",
-  "source": "verified_snapshot",
+  "source": "live",
   "status": "verified",
   "cadence": "weekly",
-  "measured_at": "2026-12-25T05:04:29Z",
+  "measured_at": "2026-12-30T05:00:02Z",
   "apiEndpoint": "https://api.grov.sh/v1/benchmarks/latest",
   "benchmarksUrl": "https://grov.sh/benchmarks",
   "jsonUrl": "https://grov.sh/benchmarks/latest.json",
@@ -15,9 +15,14 @@
     "oidc_issuer": "https://token.actions.githubusercontent.com",
     "certificate_identity_regexp": "^https://github\\.com/grov-sh/benchmarks/",
     "bundle_url": "https://grov.sh/benchmarks/latest.sigstore.json",
-    "slsa_provenance": false,
+    "slsa_provenance": true,
     "freshness_source": "nist-randomness-beacon-v2",
-    "status": "awaiting_first_witness_run"
+    "status": "attested",
+    "freshness_beacon": {
+      "pulseUri": "https://beacon.nist.gov/beacon/2.0/chain/2/pulse/2085740",
+      "outputValue": "13d0672e2c793382232d79e23ed2119b1493b6f12e8cb797a15d863bff43c27869ff1c8028210f3518b41dc6941773b4676f73265d44ca9e5cb824d618142223",
+      "timestamp": "2026-12-30T04:58:00.000Z"
+    }
   },
   "methodology": "Benchmarks run weekly on the production grov hosted fleet (repositories, CI, and grov box sandboxes) using open workloads including entireio/forgemark and ci-router 5-axis scoring, plus live unauthenticated GitHub Actions probes against grov.sh and api.grov.sh. Published results at /benchmarks/latest.json and https://api.grov.sh/v1/benchmarks/latest are verifiable byte-for-byte via SHA-256 and backed by dual public mirrors at https://grov.sh/grov/benchmarks and https://github.com/grov-sh/benchmarks. iOS Simulator UI testing is excluded from public benchmark claims.",
   "categories": [
@@ -1398,16 +1403,172 @@
       }
     ]
   },
-  "sha256": "sha256:9679dd9ba3aba1d9f25e3290614d030049b22939a09405a2990f8e48dbe8e91f",
-  "attestation_status": "awaiting_first_witness_run",
+  "sha256": "sha256:8444f42dfa57be4027f10d27855f054478b641328cbb939836f84ac4bce832b7",
+  "attestation_status": "attested",
   "witness": {
     "repository": "grov-sh/benchmarks",
     "mirrorRepository": "grov/benchmarks",
     "workflow": ".github/workflows/witness-benchmarks.yml",
     "oidcIssuer": "https://token.actions.githubusercontent.com",
-    "runId": null,
-    "runUrl": null,
-    "commitSha": null,
-    "freshness": null
+    "runId": "52683150503",
+    "runUrl": "https://github.com/grov-sh/benchmarks/actions/runs/52683150503",
+    "commitSha": "e12ac93e5be559d4621664afaa0391996c5131e4",
+    "freshness": {
+      "source": "nist-randomness-beacon-v2",
+      "uri": "https://beacon.nist.gov/beacon/2.0/chain/2/pulse/2085740",
+      "timeStamp": "2026-12-30T04:58:00.000Z",
+      "outputValue": "13d0672e2c793382232d79e23ed2119b1493b6f12e8cb797a15d863bff43c27869ff1c8028210f3518b41dc6941773b4676f73265d44ca9e5cb824d618142223",
+      "pulseIndex": 2085740,
+      "chainIndex": 2,
+      "certificateId": "5b6386e6ac8a993bac8d99d6549deda44af82f2fa4a0e9c0025b6474ab0cbfcab67bfff264fda41aac003b0c9ee7fb77d2938dc0f286fb73cc8fa79864ec0c18"
+    }
+  },
+  "livePublicProbes": {
+    "measuredAt": "2026-12-30T05:00:02Z",
+    "runnerEnvironment": "linux/x64 node v22.24.0",
+    "publicApi": {
+      "suiteId": "live-public-api-probes",
+      "measuredAt": "2026-12-30T04:59:58Z",
+      "runsPerTarget": 5,
+      "ok": true,
+      "targets": [
+        {
+          "id": "benchmarks-json-feed",
+          "label": "grov.sh/benchmarks/latest.json",
+          "url": "https://grov.sh/benchmarks/latest.json",
+          "required": true,
+          "runs": 5,
+          "okRuns": 5,
+          "httpStatus": 200,
+          "contentBytes": 46186,
+          "jsonValid": true,
+          "latency": {
+            "count": 5,
+            "minMs": 24.62,
+            "p50Ms": 36.27,
+            "p95Ms": 239,
+            "p99Ms": 277.65,
+            "maxMs": 287.31,
+            "meanMs": 85.69
+          }
+        },
+        {
+          "id": "benchmarks-public-repo",
+          "label": "grov.sh/grov/benchmarks",
+          "url": "https://grov.sh/grov/benchmarks",
+          "required": true,
+          "runs": 5,
+          "okRuns": 5,
+          "httpStatus": 200,
+          "contentBytes": 55645,
+          "jsonValid": null,
+          "latency": {
+            "count": 5,
+            "minMs": 25.13,
+            "p50Ms": 33.45,
+            "p95Ms": 124.01,
+            "p99Ms": 140.44,
+            "maxMs": 144.54,
+            "meanMs": 54.18
+          }
+        },
+        {
+          "id": "boxes-openapi-schema",
+          "label": "api.grov.sh/openapi/boxes.json",
+          "url": "https://api.grov.sh/openapi/boxes.json",
+          "required": true,
+          "runs": 5,
+          "okRuns": 5,
+          "httpStatus": 200,
+          "contentBytes": 57576,
+          "jsonValid": true,
+          "latency": {
+            "count": 5,
+            "minMs": 61.61,
+            "p50Ms": 81.63,
+            "p95Ms": 191.67,
+            "p99Ms": 201.97,
+            "maxMs": 204.55,
+            "meanMs": 110.11
+          }
+        },
+        {
+          "id": "benchmarks-api-latest-v1",
+          "label": "api.grov.sh/v1/benchmarks/latest",
+          "url": "https://api.grov.sh/v1/benchmarks/latest",
+          "required": false,
+          "runs": 5,
+          "okRuns": 0,
+          "httpStatus": 404,
+          "contentBytes": 21,
+          "jsonValid": false,
+          "latency": {
+            "count": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "p99Ms": null,
+            "maxMs": null,
+            "meanMs": null
+          },
+          "lastError": "http_404"
+        },
+        {
+          "id": "benchmarks-api-latest-compat",
+          "label": "api.grov.sh/grov/v1/benchmarks/latest",
+          "url": "https://api.grov.sh/grov/v1/benchmarks/latest",
+          "required": false,
+          "runs": 5,
+          "okRuns": 0,
+          "httpStatus": 404,
+          "contentBytes": 21,
+          "jsonValid": false,
+          "latency": {
+            "count": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "p99Ms": null,
+            "maxMs": null,
+            "meanMs": null
+          },
+          "lastError": "http_404"
+        }
+      ]
+    },
+    "gitHttp": {
+      "suiteId": "live-git-http-probe",
+      "measuredAt": "2026-12-30T05:00:00Z",
+      "primaryUrl": "https://grov.sh/grov/benchmarks.git",
+      "activeUrl": "https://grov.sh/keeta/benchmarks.git",
+      "primaryAccessible": false,
+      "fallbackUsed": true,
+      "ok": true,
+      "lsRemote": {
+        "count": 5,
+        "minMs": 212.15,
+        "p50Ms": 221.78,
+        "p95Ms": 244.75,
+        "p99Ms": 246.2,
+        "maxMs": 246.57,
+        "meanMs": 227.39
+      },
+      "shallowClone": {
+        "count": 3,
+        "minMs": 307.44,
+        "p50Ms": 308.32,
+        "p95Ms": 312.87,
+        "p99Ms": 313.27,
+        "maxMs": 313.37,
+        "meanMs": 309.71
+      }
+    },
+    "sandboxLifecycle": {
+      "suiteId": "live-sandbox-lifecycle",
+      "measuredAt": "2026-12-30T05:00:02Z",
+      "status": "requires_api_key",
+      "apiBase": "https://api.grov.sh/v1/boxes",
+      "note": "Set GROV_API_KEY (from https://grov.sh/settings/account) to run live sandbox create/exec/delete probes against /v1/boxes."
+    }
   }
 }

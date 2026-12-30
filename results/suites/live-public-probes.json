@@ -1,0 +1,148 @@
+{
+  "measuredAt": "2026-12-30T05:00:02Z",
+  "runnerEnvironment": "linux/x64 node v22.24.0",
+  "publicApi": {
+    "suiteId": "live-public-api-probes",
+    "measuredAt": "2026-12-30T04:59:58Z",
+    "runsPerTarget": 5,
+    "ok": true,
+    "targets": [
+      {
+        "id": "benchmarks-json-feed",
+        "label": "grov.sh/benchmarks/latest.json",
+        "url": "https://grov.sh/benchmarks/latest.json",
+        "required": true,
+        "runs": 5,
+        "okRuns": 5,
+        "httpStatus": 200,
+        "contentBytes": 46186,
+        "jsonValid": true,
+        "latency": {
+          "count": 5,
+          "minMs": 24.62,
+          "p50Ms": 36.27,
+          "p95Ms": 239,
+          "p99Ms": 277.65,
+          "maxMs": 287.31,
+          "meanMs": 85.69
+        }
+      },
+      {
+        "id": "benchmarks-public-repo",
+        "label": "grov.sh/grov/benchmarks",
+        "url": "https://grov.sh/grov/benchmarks",
+        "required": true,
+        "runs": 5,
+        "okRuns": 5,
+        "httpStatus": 200,
+        "contentBytes": 55645,
+        "jsonValid": null,
+        "latency": {
+          "count": 5,
+          "minMs": 25.13,
+          "p50Ms": 33.45,
+          "p95Ms": 124.01,
+          "p99Ms": 140.44,
+          "maxMs": 144.54,
+          "meanMs": 54.18
+        }
+      },
+      {
+        "id": "boxes-openapi-schema",
+        "label": "api.grov.sh/openapi/boxes.json",
+        "url": "https://api.grov.sh/openapi/boxes.json",
+        "required": true,
+        "runs": 5,
+        "okRuns": 5,
+        "httpStatus": 200,
+        "contentBytes": 57576,
+        "jsonValid": true,
+        "latency": {
+          "count": 5,
+          "minMs": 61.61,
+          "p50Ms": 81.63,
+          "p95Ms": 191.67,
+          "p99Ms": 201.97,
+          "maxMs": 204.55,
+          "meanMs": 110.11
+        }
+      },
+      {
+        "id": "benchmarks-api-latest-v1",
+        "label": "api.grov.sh/v1/benchmarks/latest",
+        "url": "https://api.grov.sh/v1/benchmarks/latest",
+        "required": false,
+        "runs": 5,
+        "okRuns": 0,
+        "httpStatus": 404,
+        "contentBytes": 21,
+        "jsonValid": false,
+        "latency": {
+          "count": 0,
+          "minMs": null,
+          "p50Ms": null,
+          "p95Ms": null,
+          "p99Ms": null,
+          "maxMs": null,
+          "meanMs": null
+        },
+        "lastError": "http_404"
+      },
+      {
+        "id": "benchmarks-api-latest-compat",
+        "label": "api.grov.sh/grov/v1/benchmarks/latest",
+        "url": "https://api.grov.sh/grov/v1/benchmarks/latest",
+        "required": false,
+        "runs": 5,
+        "okRuns": 0,
+        "httpStatus": 404,
+        "contentBytes": 21,
+        "jsonValid": false,
+        "latency": {
+          "count": 0,
+          "minMs": null,
+          "p50Ms": null,
+          "p95Ms": null,
+          "p99Ms": null,
+          "maxMs": null,
+          "meanMs": null
+        },
+        "lastError": "http_404"
+      }
+    ]
+  },
+  "gitHttp": {
+    "suiteId": "live-git-http-probe",
+    "measuredAt": "2026-12-30T05:00:00Z",
+    "primaryUrl": "https://grov.sh/grov/benchmarks.git",
+    "activeUrl": "https://grov.sh/keeta/benchmarks.git",
+    "primaryAccessible": false,
+    "fallbackUsed": true,
+    "ok": true,
+    "lsRemote": {
+      "count": 5,
+      "minMs": 212.15,
+      "p50Ms": 221.78,
+      "p95Ms": 244.75,
+      "p99Ms": 246.2,
+      "maxMs": 246.57,
+      "meanMs": 227.39
+    },
+    "shallowClone": {
+      "count": 3,
+      "minMs": 307.44,
+      "p50Ms": 308.32,
+      "p95Ms": 312.87,
+      "p99Ms": 313.27,
+      "maxMs": 313.37,
+      "meanMs": 309.71
+    }
+  },
+  "sandboxLifecycle": {
+    "suiteId": "live-sandbox-lifecycle",
+    "measuredAt": "2026-12-30T05:00:02Z",
+    "status": "requires_api_key",
+    "apiBase": "https://api.grov.sh/v1/boxes",
+    "note": "Set GROV_API_KEY (from https://grov.sh/settings/account) to run live sandbox create/exec/delete probes against /v1/boxes."
+  }
+}
