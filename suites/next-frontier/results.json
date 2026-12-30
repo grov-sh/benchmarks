@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1.0.0",
+  "suiteId": "next-frontier",
+  "stagingLiveBoxVerification": {
+    "measuredAt": "2026-12-27",
+    "environment": "grov staging control plane",
+    "hostRuntime": "grov box runtime 0.7.14",
+    "hostEnvironment": "96-vCPU ARM64 production-class host",
+    "bootAttestation": "ML-DSA-65",
+    "directHttpsExecRttMs": 14,
+    "directHttpsExecCommand": "uname -a",
+    "tiers": {
+      "default_2vcpu_4gib": {
+        "cliFlags": ["--cpu", "2", "--ram", "4g"],
+        "coldStartSecs": 1.333,
+        "hostSandboxBootMsRange": [496, 499],
+        "guestVcpus": 4,
+        "burst3s": {
+          "workers1": 6908,
+          "workers4": 27492,
+          "scaleX": 3.98
+        },
+        "apiPauseMs": 517,
+        "resumeSecs": 5.486,
+        "snapshotMs": 625
+      },
+      "cpu1_2gib": {
+        "cliFlags": ["--cpu", "1", "--ram", "2g"],
+        "guestVcpus": 4,
+        "burst3s": {
+          "workers1": 6908,
+          "workers4": 27435,
+          "scaleX": 3.971
+        },
+        "sustained15sProbe": {
+          "baseline1W3s": 33475000,
+          "note": "The 15s sustained probe recorded inner scalar math.sqrt iterations (33,475k baseline) whereas standalone 3s burst rows (6,908 / 6,916 batched 1024-iter LCG blocks) match cpu_burst_probe.py. Both yield 3.97x-4.00x burst scaling and clamp cleanly to 0.768x-0.791x (4-thread CFS throttling overhead around ~0.77x of 1-worker throughput while consuming ~1.0 host core).",
+          "windows": [
+            { "window": "0-3s", "scaleX": 3.926 },
+            { "window": "3-6s", "scaleX": 3.999 },
+            { "window": "6-9s", "scaleX": 0.791 },
+            { "window": "9-12s", "scaleX": 0.769 },
+            { "window": "12-15s", "scaleX": 0.768 }
+          ]
+        }
+      },
+      "cpu4_4gib": {
+        "cliFlags": ["--cpu", "4", "--ram", "4g"],
+        "coldStartSecs": 1.272,
+        "burst3s": {
+          "workers1": 6916,
+          "workers4": 27465,
+          "scaleX": 3.971
+        },
+        "apiPauseMs": 495,
+        "resumeSecs": 5.446
+      }
+    }
+  },
+  "hostHardwareAndGpuSuite": {
+    "measuredAt": "2026-12-25",
+    "environments": {
+      "arm64Host": "96-vCPU ARM64 production-class host",
+      "x86Host": "288-vCPU x86_64 production-class host",
+      "gpu": "NVIDIA L4 (Driver 580.196.07, CUDA 13.0)",
+      "macosArm64": "macOS ARM64 14-core workstation"
+    },
+    "cpuBurst3s": {
+      "headlineScaleX": 4.01,
+      "oneVcpuScaleX": 4.006,
+      "twoVcpuScaleX": 4.018,
+      "postClampEffectiveHostCoresRange": [0.97, 1.02]
+    },
+    "scramWarmEditToTest": {
+      "environment": "macOS ARM64 14-core workstation",
+      "udsMedianUs": 269,
+      "udsP95Us": 329,
+      "inprocMedianUs": 246,
+      "inprocP95Us": 312
+    },
+    "microOps": {
+      "edgeWarmRouteLookupUs": { "arm64": 45.05, "x86_64": 37.14 },
+      "instantRamForkUs": { "arm64": 0.69, "x86_64": 0.647 },
+      "asyncPreCopySnapshotPauseUs": { "arm64": 0.187, "x86_64": 0.161 },
+      "warmDramCompressionRatioX": 28.25,
+      "zygoteDispatchUs": { "arm64": 0.0103, "x86_64": 0.0108 },
+      "diskForkUs": { "arm64": 0.112, "x86_64": 0.0769 },
+      "grovFsInstantRepoMountUs": { "arm64": 48.86, "x86_64": 37.74 },
+      "registryAdmissionGateUs": { "arm64": 0.339, "x86_64": 0.257 },
+      "cyberShadowForkConfirmUs": { "arm64": 0.575, "x86_64": 0.529 }
+    },
+    "nvidiaL4Gpu": {
+      "cudaCheckpointTool": "cuda-checkpoint v580.196.07",
+      "checkpointMs": 614,
+      "vramBeforeMib": 586,
+      "vramDuringCheckpointMib": 0,
+      "restoreMs": 1832,
+      "verificationErrors": 0,
+      "flrScrubUs": 10,
+      "partitionLeaseUs": 8.421,
+      "sharedGpuPoolOpsPerSec": {
+        "nvidiaL4": 978638,
+        "arm64Host": 2038217
+      },
+      "nvencBurstSlices": 100
+    },
+    "hostIngest": {
+      "forgemarkSingleHostPushesPerSec": {
+        "arm64": 14189.5,
+        "x86_64": 24260.9
+      }
+    }
+  }
+}

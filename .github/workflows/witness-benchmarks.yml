@@ -27,12 +27,14 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run unit tests & pre-run leak check
+      - name: Run unit tests, suite tests & pre-run leak check
         run: |
           npm test
           npm run check-leaks
+          python3 -m unittest discover -s suites/grov-ci-verify -p "test_*.py"
+          python3 -m unittest discover -s suites/next-frontier -p "test_*.py"
 
-      - name: Run live public benchmarks with NIST freshness beacon
+      - name: Run live public black-box probes with NIST freshness beacon
         env:
           GROV_API_KEY: ${{ secrets.GROV_API_KEY }}
           GROV_API_URL: ${{ vars.GROV_API_URL || 'https://api.grov.sh' }}
@@ -78,13 +80,14 @@ jobs:
             results/latest.json
             results/manifest.json
             results/latest.sigstore.json
+            results/suites/live-public-probes.json
           retention-days: 90
 
       - name: Commit attested results to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/latest.json results/manifest.json results/latest.sigstore.json
+          git add results/latest.json results/manifest.json results/latest.sigstore.json results/suites/live-public-probes.json
           if git diff --cached --quiet; then
             echo "No benchmark result changes to commit."
           else

@@ -21,8 +21,13 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run unit test suite
+      - name: Run Node.js unit test suite
         run: npm test
+
+      - name: Run Python benchmark suite tests
+        run: |
+          python3 -m unittest discover -s suites/grov-ci-verify -p "test_*.py"
+          python3 -m unittest discover -s suites/next-frontier -p "test_*.py"
 
       - name: Run repo-wide zero-leak guard
         run: npm run check-leaks

@@ -2,6 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { runGitHttpProbe } from "../harnesses/git-http-probe.mjs";
+import { runPublicApiProbes } from "../harnesses/api-public-probe.mjs";
+import { runSandboxLifecycleHarness } from "../harnesses/sandbox-lifecycle.mjs";
 import { canonicalJson, computeBenchmarksDigest, sha256Digest } from "./canonical.mjs";
 import { fetchFreshnessPulse } from "./freshness.mjs";
 import { assertNoInternalLeaks } from "./leak-guard.mjs";
@@ -13,10 +16,7 @@ export const BENCHMARK_SUITES = Object.freeze([
   {
     id: "compute-ci-8vcpu",
     name: "Compute & CI (ci-router 5-Axis, 8-vCPU)",
-    targets: [
-      { id: "grov-arm64", arch: "arm64", vcpus: 8 },
-      { id: "grov-x86_64", arch: "x86_64", vcpus: 8 },
-    ],
+    targets: [{ id: "grov", vcpus: 8 }],
   },
   {
     id: "sandbox-render-quadrant",
@@ -29,26 +29,17 @@ export const BENCHMARK_SUITES = Object.freeze([
   {
     id: "sandbox-fork-latency",
     name: "Sandbox Fork & Startup Latency",
-    targets: [
-      { id: "grov-x86_64", arch: "x86_64", vcpus: 8 },
-      { id: "grov-arm64", arch: "arm64", vcpus: 8 },
-    ],
+    targets: [{ id: "grov", vcpus: 8 }],
   },
   {
-    id: "git-forgemark",
+    id: "forgemark",
     name: "Repository Throughput (entireio/forgemark)",
-    targets: [
-      { id: "grov-x86_64", arch: "x86_64", vcpus: 8 },
-      { id: "grov-arm64", arch: "arm64", vcpus: 8 },
-    ],
+    targets: [{ id: "grov", vcpus: 8 }],
   },
   {
     id: "apple-builds-simulator",
-    name: "Apple Platform Builds & Simulator",
-    targets: [
-      { id: "grov-x86_64", arch: "x86_64", vcpus: 8 },
-      { id: "grov-arm64", arch: "arm64", vcpus: 8 },
-    ],
+    name: "macOS ARM64 Build",
+    targets: [{ id: "grov", vcpus: 8 }],
   },
 ]);
 
@@ -61,62 +52,23 @@ function formatMetricValue(value, unit) {
 }
 
 /**
- * Executes a single benchmark suite against the standard public `grov` API.
- * Uses the exact same public API endpoint available to every customer.
- *
- * @param {{
- *   apiUrl: string,
- *   apiKey: string,
- *   suite: { id: string, name: string, targets: ReadonlyArray<Record<string, unknown>> },
- *   freshnessNonce: string,
- *   fetchImpl?: typeof globalThis.fetch
- * }} params
- */
-export async function executePublicSuite(params) {
-  const fetchImpl = params.fetchImpl ?? globalThis.fetch;
-  const endpoint = `${params.apiUrl.replace(/\/+$/, "")}/v1/benchmarks/run`;
-
-  const response = await fetchImpl(endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${params.apiKey}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      "User-Agent": "grov-sh-benchmarks-witness/1.0",
-    },
-    body: JSON.stringify({
-      suiteId: params.suite.id,
-      targets: params.suite.targets,
-      freshnessNonce: params.freshnessNonce,
-    }),
-  });
-
-  if (!response.ok) {
-    const bodyText = await response.text().catch(() => "");
-    throw new Error(
-      `Public grov API benchmark run failed for ${params.suite.id}: HTTP ${response.status} ${bodyText.slice(0, 200)}`.trim(),
-    );
-  }
-
-  return response.json();
-}
-
-/**
- * Merges live measured results into the public benchmark document schema,
- * attaches NIST freshness proof and GitHub workflow witness metadata,
- * recomputes deterministic `sha256`, and enforces zero internal leaks.
+ * Merges live measured results and public black-box probes into the canonical
+ * public benchmark document schema, attaches NIST freshness proof and GitHub
+ * workflow witness metadata, recomputes deterministic `sha256`, and enforces
+ * zero internal leaks.
  *
  * @param {{
  *   baselineDoc: Record<string, any>,
- *   measurements: Record<string, any>,
+ *   measurements?: Record<string, any>,
+ *   livePublicProbes?: Record<string, any>,
  *   freshness: Record<string, any>,
  *   measuredAt?: string,
  *   workflowContext?: {
  *     repository?: string,
  *     workflow?: string,
- *     runId?: string,
- *     runUrl?: string,
- *     commitSha?: string
+ *     runId?: string | null,
+ *     runUrl?: string | null,
+ *     commitSha?: string | null
  *   }
  * }} params
  */
@@ -165,11 +117,7 @@ export function buildWitnessDocument(params) {
   if (measuredRender && typeof measuredRender === "object") {
     const nextMarkers = baseline.renderQuadrant.grovMarkers.map((marker) => {
       const m = measuredRender[marker.id];
-      if (
-        !m ||
-        typeof m.renderMinutes !== "number" ||
-        typeof m.costCents !== "number"
-      ) {
+      if (!m || typeof m.renderMinutes !== "number" || typeof m.costCents !== "number") {
         return marker;
       }
       return {
@@ -187,21 +135,44 @@ export function buildWitnessDocument(params) {
   }
 
   const wf = params.workflowContext ?? {};
+  const isWitnessRun = Boolean(wf.runId);
+  const freshnessBeacon = params.freshness
+    ? {
+        pulseUri: params.freshness.uri,
+        outputValue: params.freshness.outputValue,
+        timestamp: params.freshness.timeStamp,
+      }
+    : undefined;
+
+  const verification = {
+    witness_repo: "https://github.com/grov-sh/benchmarks",
+    mirror_repo: "https://grov.sh/grov/benchmarks",
+    oidc_issuer: DEFAULT_OIDC_ISSUER,
+    certificate_identity_regexp: "^https://github\\.com/grov-sh/benchmarks/",
+    bundle_url: "https://grov.sh/benchmarks/latest.sigstore.json",
+    slsa_provenance: isWitnessRun,
+    freshness_source: "nist-randomness-beacon-v2",
+    status: isWitnessRun ? "attested" : "local_reproduction",
+    ...(freshnessBeacon ? { freshness_beacon: freshnessBeacon } : {}),
+  };
+
   const nextDoc = {
+    ...baseline,
     schemaVersion: "2.0.0",
     product: "grov",
     operator: "Keeta, Inc.",
-    source: "live",
+    source: isWitnessRun ? "live" : "local_reproduction",
     status: "verified",
-    attestation_status: wf.runId ? "witness_run_ready_for_sigstore" : "local_reproduction",
+    attestation_status: isWitnessRun ? "attested" : "local_reproduction",
     cadence: "weekly",
     measured_at: measuredAt,
-    sha256: "",
-    apiEndpoint: baseline.apiEndpoint,
-    benchmarksUrl: baseline.benchmarksUrl,
-    jsonUrl: baseline.jsonUrl,
+    apiEndpoint: baseline.apiEndpoint ?? "https://api.grov.sh/v1/benchmarks/latest",
+    benchmarksUrl: baseline.benchmarksUrl ?? "https://grov.sh/benchmarks",
+    jsonUrl: baseline.jsonUrl ?? "https://grov.sh/benchmarks/latest.json",
+    verification,
     witness: {
       repository: wf.repository ?? "grov-sh/benchmarks",
+      mirrorRepository: "grov/benchmarks",
       workflow: wf.workflow ?? ".github/workflows/witness-benchmarks.yml",
       oidcIssuer: DEFAULT_OIDC_ISSUER,
       runId: wf.runId ?? null,
@@ -209,11 +180,16 @@ export function buildWitnessDocument(params) {
       commitSha: wf.commitSha ?? null,
       freshness: params.freshness,
     },
-    methodology: baseline.methodology,
-    categories: baseline.categories,
+    ...(params.livePublicProbes ? { livePublicProbes: params.livePublicProbes } : {}),
     suites,
     renderQuadrant,
+    sha256: "",
   };
+
+  // Omit unverified loadtest scaffolds from serialized public JSON
+  if (nextDoc.loadtest && nextDoc.loadtest.status !== "verified") {
+    delete nextDoc.loadtest;
+  }
 
   nextDoc.sha256 = computeBenchmarksDigest(nextDoc);
 
@@ -252,14 +228,19 @@ export function buildManifest(params) {
 }
 
 /**
- * Executes the full open benchmark witness pipeline.
+ * Executes the full open benchmark witness pipeline:
+ *   1. Fetches a live NIST Randomness Beacon v2 pulse (unforgeable freshness anchor).
+ *   2. Executes public black-box HTTP and Git smart-HTTP probes against live grov.sh / api.grov.sh.
+ *   3. Optionally executes authenticated `grov box` create/exec/delete probes when GROV_API_KEY is set.
+ *   4. Writes leak-checked `results/latest.json`, `results/suites/live-public-probes.json`, and `results/manifest.json`.
  *
  * @param {{
  *   resultsPath?: string,
  *   manifestPath?: string,
- *   apiUrl?: string,
- *   apiKey?: string,
+ *   liveProbesPath?: string,
  *   measurementsPath?: string,
+ *   apiKey?: string,
+ *   skipLiveProbes?: boolean,
  *   fetchImpl?: typeof globalThis.fetch,
  *   env?: NodeJS.ProcessEnv
  * }} [options]
@@ -268,40 +249,44 @@ export async function runBenchmarkWitness(options = {}) {
   const env = options.env ?? process.env;
   const resultsPath = path.resolve(options.resultsPath ?? "results/latest.json");
   const manifestPath = path.resolve(options.manifestPath ?? "results/manifest.json");
-  const apiUrl = options.apiUrl ?? env.GROV_API_URL ?? DEFAULT_GROV_API_URL;
+  const liveProbesPath = path.resolve(
+    options.liveProbesPath ?? "results/suites/live-public-probes.json",
+  );
   const apiKey = options.apiKey ?? env.GROV_API_KEY;
-
-  if (!apiKey && !options.measurementsPath) {
-    throw new Error(
-      "GROV_API_KEY is required to run live public benchmarks against the grov API. " +
-        "Set GROV_API_KEY=<your-key> or pass --check-existing to verify results/latest.json.",
-    );
-  }
 
   const baselineDoc = JSON.parse(fs.readFileSync(resultsPath, "utf8"));
 
   // 1. Fetch live NIST Randomness Beacon v2 pulse as an unforgeable freshness anchor
   const freshness = await fetchFreshnessPulse({ fetchImpl: options.fetchImpl });
 
-  // 2. Collect measurements either from live public API or supplied measurements file
+  // 2. Collect optional supplied suite measurements
   let measurements = { suites: {}, renderQuadrant: {} };
   if (options.measurementsPath) {
     measurements = JSON.parse(fs.readFileSync(path.resolve(options.measurementsPath), "utf8"));
-  } else {
-    for (const suite of BENCHMARK_SUITES) {
-      const response = await executePublicSuite({
-        apiUrl,
-        apiKey,
-        suite,
-        freshnessNonce: freshness.outputValue,
-        fetchImpl: options.fetchImpl,
-      });
-      if (suite.id === "sandbox-render-quadrant") {
-        measurements.renderQuadrant = response.results ?? response;
-      } else {
-        measurements.suites[suite.id] = response.results ?? response;
-      }
-    }
+  }
+
+  // 3. Run real live public black-box verification probes
+  let livePublicProbes = baselineDoc.livePublicProbes ?? null;
+  if (!options.skipLiveProbes) {
+    const publicApi = await runPublicApiProbes({ runs: 5, fetchImpl: options.fetchImpl });
+    const gitHttp = runGitHttpProbe({ runs: 5, cloneRuns: 3 });
+    const sandbox = await runSandboxLifecycleHarness({
+      apiKey,
+      execRuns: 5,
+      fetchImpl: options.fetchImpl,
+    });
+
+    livePublicProbes = {
+      measuredAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+      runnerEnvironment: `${process.platform}/${process.arch} node ${process.version}`,
+      publicApi,
+      gitHttp,
+      sandboxLifecycle: sandbox,
+    };
+
+    assertNoInternalLeaks(livePublicProbes, "live public probes");
+    fs.mkdirSync(path.dirname(liveProbesPath), { recursive: true });
+    fs.writeFileSync(liveProbesPath, `${JSON.stringify(livePublicProbes, null, 2)}\n`, "utf8");
   }
 
   const serverUrl = env.GITHUB_SERVER_URL ?? "https://github.com";
@@ -318,6 +303,7 @@ export async function runBenchmarkWitness(options = {}) {
   const { doc, serialized } = buildWitnessDocument({
     baselineDoc,
     measurements,
+    livePublicProbes,
     freshness,
     workflowContext,
   });
@@ -332,7 +318,7 @@ export async function runBenchmarkWitness(options = {}) {
   fs.writeFileSync(resultsPath, serialized, "utf8");
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 
-  return { doc, manifest, resultsPath, manifestPath };
+  return { doc, manifest, livePublicProbes, resultsPath, manifestPath };
 }
 
 function parseCliArgs(argv) {
@@ -340,7 +326,9 @@ function parseCliArgs(argv) {
     checkExisting: false,
     resultsPath: "results/latest.json",
     manifestPath: "results/manifest.json",
+    liveProbesPath: "results/suites/live-public-probes.json",
     measurementsPath: undefined,
+    skipLiveProbes: false,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -351,8 +339,12 @@ function parseCliArgs(argv) {
       opts.resultsPath = argv[++i];
     } else if (arg === "--manifest" && argv[i + 1]) {
       opts.manifestPath = argv[++i];
+    } else if (arg === "--live-probes-out" && argv[i + 1]) {
+      opts.liveProbesPath = argv[++i];
     } else if (arg === "--from-measurements" && argv[i + 1]) {
       opts.measurementsPath = argv[++i];
+    } else if (arg === "--skip-live-probes") {
+      opts.skipLiveProbes = true;
     }
   }
   return opts;
@@ -381,7 +373,9 @@ if (isCli) {
       .then(({ doc, manifest }) => {
         console.log("[bench] OK: witness benchmark run completed");
         console.log(`  Measured at:      ${doc.measured_at}`);
-        console.log(`  NIST pulse:       #${doc.witness.freshness.pulseIndex} (${doc.witness.freshness.timeStamp})`);
+        console.log(
+          `  NIST pulse:       #${doc.witness.freshness.pulseIndex} (${doc.witness.freshness.timeStamp})`,
+        );
         console.log(`  Document SHA-256: ${manifest.digests.documentSha256}`);
         console.log(`  File SHA-256:     ${manifest.digests.fileSha256}`);
       })

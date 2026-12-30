@@ -70,7 +70,7 @@ export function sha256Digest(input) {
  * @returns {string}
  */
 export function computeBenchmarksDigest(doc) {
-  const payload = JSON.stringify({
+  const core = {
     schemaVersion: doc.schemaVersion,
     product: doc.product,
     status: doc.status,
@@ -97,6 +97,24 @@ export function computeBenchmarksDigest(doc) {
         costCents: marker.costCents,
       })),
     },
-  });
-  return sha256Digest(payload);
+  };
+
+  if (doc.shipbench && doc.shipbench.sampleStats) {
+    core.shipbench = {
+      suiteId: doc.shipbench.suiteId,
+      reposTotal: doc.shipbench.sampleStats.reposTotal,
+      realPrsEvaluated: doc.shipbench.sampleStats.realPrsEvaluated,
+      grovV2MedianSkipPct: doc.shipbench.sampleStats.grovV2MedianSkipPct,
+    };
+  }
+  if (doc.loadtest && doc.loadtest.metrics) {
+    core.loadtest = {
+      suiteId: doc.loadtest.suiteId,
+      status: doc.loadtest.status,
+      gate0Rps: doc.loadtest.metrics.gate0Rps,
+      apiUsP99Ms: doc.loadtest.metrics.apiUsP99Ms,
+    };
+  }
+
+  return sha256Digest(JSON.stringify(core));
 }

@@ -1,0 +1,17 @@
+{
+  "title": "How Fast grov Builds grov (Before vs. After)",
+  "fullRebuildMedianSecs": 977,
+  "incrementalMedianSecs": 152.2,
+  "incrementalFastestSecs": 48.1,
+  "medianSpeedupX": 6.4,
+  "peakSpeedupX": 20.3,
+  "platformCiBeforeMedianSecs": 649.4,
+  "platformCiAfterMedianSecs": 495.8,
+  "platformCiWallReductionPct": 23.7,
+  "fastRustModeSpeedupX": 10,
+  "preBootStaticVerifyMaxMs": 1,
+  "signedNotarizedMacosReleaseSecs": 56,
+  "macosCompatPerMinUsd": 0.01,
+  "marketMacosMinPerMinUsd": 0.08,
+  "marketMacosMaxPerMinUsd": 0.16
+}

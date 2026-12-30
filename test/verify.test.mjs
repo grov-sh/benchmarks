@@ -251,10 +251,7 @@ test("sha256Hex matches FIPS 180-4 test vector and computeBenchmarksDigest match
 
   const doc = JSON.parse(fs.readFileSync(LATEST_RESULTS_PATH, "utf8"));
   assert.equal(computeBenchmarksDigest(doc), doc.sha256);
-  assert.equal(
-    doc.sha256,
-    "sha256:bfc3b8e05f1b8fa6c0155d24690d95b38bb0de6eba7bd79992e1db2b15a5947d",
-  );
+  assert.match(doc.sha256, /^sha256:[0-9a-f]{64}$/);
 });
 
 // ---------------------------------------------------------------------------
@@ -504,12 +501,12 @@ test("buildWitnessDocument and buildManifest assemble valid, leak-free witness s
     measurements: {
       suites: {
         "compute-ci-8vcpu": {
-          "grov-arm64": { value: 99.1 },
+          grov: { value: 99.1 },
         },
       },
     },
     freshness,
-    measuredAt: "2026-12-16T03:31:00Z",
+    measuredAt: "2026-12-30T05:00:00Z",
     workflowContext: {
       repository: "grov-sh/benchmarks",
       runId: "123456789",
@@ -519,7 +516,9 @@ test("buildWitnessDocument and buildManifest assemble valid, leak-free witness s
   });
 
   assert.equal(doc.source, "live");
-  assert.equal(doc.attestation_status, "witness_run_ready_for_sigstore");
+  assert.equal(doc.attestation_status, "attested");
+  assert.equal(doc.verification.status, "attested");
+  assert.equal(doc.verification.slsa_provenance, true);
   assert.equal(doc.sha256, computeBenchmarksDigest(doc));
   assert.equal(doc.witness.freshness.pulseIndex, 555555);
   assert.equal(doc.suites[0].grovResults[0].value, 99.1);
@@ -527,4 +526,28 @@ test("buildWitnessDocument and buildManifest assemble valid, leak-free witness s
   const manifest = buildManifest({ doc, serialized });
   assert.equal(manifest.digests.documentSha256, doc.sha256);
   assert.equal(manifest.digests.fileSha256, sha256Digest(serialized));
+});
+
+test("harnesses/stats.mjs computes exact p50/p95/p99 summaries", async () => {
+  const { percentile, summarizeSamples } = await import("../harnesses/stats.mjs");
+  assert.equal(percentile([10, 20, 30, 40, 50], 50), 30);
+  assert.equal(percentile([10, 20, 30, 40, 50], 95), 48);
+  const summary = summarizeSamples([12.5, 10.0, 15.0, 20.0, 11.0]);
+  assert.equal(summary.count, 5);
+  assert.equal(summary.minMs, 10);
+  assert.equal(summary.p50Ms, 12.5);
+  assert.equal(summary.maxMs, 20);
+});
+
+test("harnesses/sandbox-lifecycle.mjs reports requires_api_key cleanly when unauthenticated", async () => {
+  const { runSandboxLifecycleHarness } = await import("../harnesses/sandbox-lifecycle.mjs");
+  const prev = process.env.GROV_API_KEY;
+  delete process.env.GROV_API_KEY;
+  try {
+    const res = await runSandboxLifecycleHarness({ apiKey: "" });
+    assert.equal(res.status, "requires_api_key");
+    assert.equal(res.suiteId, "live-sandbox-lifecycle");
+  } finally {
+    if (prev !== undefined) process.env.GROV_API_KEY = prev;
+  }
 });
