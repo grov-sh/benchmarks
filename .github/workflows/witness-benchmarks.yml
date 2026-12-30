@@ -50,6 +50,7 @@ jobs:
         run: |
           cosign sign-blob \
             --yes \
+            --new-bundle-format \
             --bundle results/latest.sigstore.json \
             results/latest.json
 
@@ -61,6 +62,7 @@ jobs:
       - name: Verify with official Sigstore cosign
         run: |
           cosign verify-blob \
+            --new-bundle-format \
             --bundle results/latest.sigstore.json \
             --certificate-identity-regexp "^https://github\.com/grov-sh/benchmarks/" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \

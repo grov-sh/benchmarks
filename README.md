@@ -101,8 +101,9 @@ node src/verify.mjs \
   --results results/latest.json \
   --bundle results/latest.sigstore.json
 
-# 2. Official Sigstore cosign verification (Fulcio + Rekor transparency log)
+# 2. Official Sigstore cosign verification (Fulcio + Rekor transparency log; add --new-bundle-format on cosign v2.x)
 cosign verify-blob \
+  --new-bundle-format \
   --bundle results/latest.sigstore.json \
   --certificate-identity-regexp "^https://github\.com/grov-sh/benchmarks/\.github/workflows/witness-benchmarks\.yml@refs/heads/main$" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
