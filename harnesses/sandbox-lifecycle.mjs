@@ -161,7 +161,7 @@ if (isCli) {
         console.log(
           `  exec RTT:    p50=${report.execRtt.p50Ms}ms p95=${report.execRtt.p95Ms}ms p99=${report.execRtt.p99Ms}ms (n=${report.execRtt.count})`,
         );
-        console.log(`  delete wall: ${report.deleteWallMs} ms`);
+        console.log("  teardown wall: " + String(report.deleteWallMs) + " ms");
       }
     })
     .catch((err) => {

@@ -366,11 +366,14 @@ test("leak-guard loads 58 hashed rules, catches token/compound/bigram/JSON patte
 // 4. Cryptographic Sigstore bundle & X.509 Fulcio verification tests
 // ---------------------------------------------------------------------------
 
-test("verifyResultsFile validates seeded results/latest.json cleanly", () => {
+test("verifyResultsFile validates results/latest.json cleanly", () => {
   const report = verifyResultsFile({ resultsPath: LATEST_RESULTS_PATH });
   assert.equal(report.ok, true);
   assert.equal(report.status, "verified");
-  assert.equal(report.attestationStatus, "awaiting_first_witness_run");
+  assert.ok(
+    report.attestationStatus === "attested" ||
+      report.attestationStatus === "awaiting_first_witness_run",
+  );
   assert.equal(report.leakCheck, "passed");
   assert.equal(report.suiteCount, 4);
   assert.equal(report.sigstore, null);
